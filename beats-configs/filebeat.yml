@@ -1,0 +1,82 @@
+###################### Filebeat Configuration ######################
+# Optional: Use this if you want to collect custom log files
+# (IIS logs, custom app logs, etc.) on Windows
+
+#==================== Filebeat inputs ====================
+
+filebeat.inputs:
+  # Example: Collect IIS logs
+  - type: log
+    enabled: false
+    paths:
+      - C:/inetpub/logs/LogFiles/*/*.log
+    fields:
+      log_type: iis
+      service: web
+
+  # Example: Collect custom application logs
+  - type: log
+    enabled: false
+    paths:
+      - C:/Logs/MyApp/*.log
+    fields:
+      log_type: application
+      app_name: myapp
+    multiline.pattern: '^\d{4}-\d{2}-\d{2}'
+    multiline.negate: true
+    multiline.match: after
+
+  # Example: Docker container logs (if running Docker on Windows)
+  - type: container
+    enabled: false
+    paths:
+      - C:/ProgramData/Docker/containers/*/*.log
+
+#==================== Filebeat modules ====================
+
+filebeat.config.modules:
+  path: ${path.config}/modules.d/*.yml
+  reload.enabled: false
+
+#==================== Elasticsearch Output ====================
+
+output.elasticsearch:
+  hosts: ["localhost:9200"]
+  index: "filebeat-%{[agent.version]}-%{+yyyy.MM.dd}"
+
+#==================== Kibana ====================
+
+setup.kibana:
+  host: "localhost:5601"
+
+#==================== Index Template ====================
+
+setup.ilm.enabled: false
+setup.template.name: "filebeat"
+setup.template.pattern: "filebeat-*"
+setup.template.settings:
+  index.number_of_shards: 1
+  index.number_of_replicas: 0
+
+#==================== Processors ====================
+
+processors:
+  - add_host_metadata:
+      when.not.contains.tags: forwarded
+  - add_cloud_metadata: ~
+  - add_docker_metadata: ~
+  - add_fields:
+      target: lab
+      fields:
+        environment: home-lab
+        siem_version: v1.0
+
+#==================== Logging ====================
+
+logging.level: info
+logging.to_files: true
+logging.files:
+  path: C:/ProgramData/filebeat/Logs
+  name: filebeat
+  keepfiles: 7
+  permissions: 0644

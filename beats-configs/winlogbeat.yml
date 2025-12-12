@@ -1,0 +1,95 @@
+###################### Winlogbeat Configuration ######################
+# This configuration collects Windows Event Logs and sends them to Elasticsearch
+# For your mini-SIEM lab setup
+
+#==================== Winlogbeat specific options ====================
+
+winlogbeat.event_logs:
+  # Application logs
+  - name: Application
+    ignore_older: 72h
+
+  # Security logs (authentication, privilege use, etc.)
+  - name: Security
+    ignore_older: 72h
+
+  # System logs (service status, hardware issues, etc.)
+  - name: System
+    ignore_older: 72h
+
+  # PowerShell logs (script execution, command history)
+  - name: Microsoft-Windows-PowerShell/Operational
+    ignore_older: 72h
+    event_id: 4103, 4104, 4105, 4106
+
+  # Windows Defender logs
+  - name: Microsoft-Windows-Windows Defender/Operational
+    ignore_older: 72h
+
+  # Sysmon logs (if you install Sysmon later - HIGHLY RECOMMENDED)
+  # Uncomment these lines after installing Sysmon
+  # - name: Microsoft-Windows-Sysmon/Operational
+  #   ignore_older: 72h
+
+#==================== Elasticsearch Output ====================
+
+output.elasticsearch:
+  # Change localhost to your Elasticsearch IP if running on another machine
+  hosts: ["localhost:9200"]
+
+  # Index name pattern - will create winlogbeat-YYYY.MM.DD indices
+  index: "winlogbeat-%{[agent.version]}-%{+yyyy.MM.dd}"
+
+  # If you enable authentication later:
+  # username: "elastic"
+  # password: "changeme"
+
+#==================== Kibana Connection ====================
+
+setup.kibana:
+  host: "localhost:5601"
+
+#==================== Index Lifecycle Management ====================
+
+# Disable ILM for simplicity in lab environment
+setup.ilm.enabled: false
+
+# Create custom index template
+setup.template.name: "winlogbeat"
+setup.template.pattern: "winlogbeat-*"
+setup.template.settings:
+  index.number_of_shards: 1
+  index.number_of_replicas: 0  # No replicas for single-node lab setup
+
+#==================== Processors ====================
+
+# Add extra fields and enrich data
+processors:
+  - add_host_metadata:
+      when.not.contains.tags: forwarded
+  - add_cloud_metadata: ~
+  - add_docker_metadata: ~
+
+  # Add custom fields
+  - add_fields:
+      target: lab
+      fields:
+        environment: home-lab
+        siem_version: v1.0
+
+#==================== Logging ====================
+
+# Logging to files
+logging.level: info
+logging.to_files: true
+logging.files:
+  path: C:/ProgramData/winlogbeat/Logs
+  name: winlogbeat
+  keepfiles: 7
+  permissions: 0644
+
+#==================== HTTP Endpoint for Monitoring ====================
+
+http.enabled: true
+http.host: localhost
+http.port: 5066

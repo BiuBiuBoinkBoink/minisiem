@@ -1,0 +1,50 @@
+# Python SIEM Requirements
+
+# Web Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+
+# Database
+sqlalchemy==2.0.25
+psycopg2-binary==2.9.9
+alembic==1.13.1  # For database migrations
+
+# Windows Event Log Collection (Windows only)
+pywin32==306; sys_platform == 'win32'
+
+# HTTP Client
+requests==2.31.0
+
+# Configuration
+pyyaml==6.0.1
+python-dotenv==1.0.0
+
+# Background Jobs
+apscheduler==3.10.4
+# celery[redis]==5.3.6  # Alternative for distributed processing
+
+# Data Processing
+pandas==2.1.4  # Optional, for analytics
+
+# Caching (optional)
+redis==5.0.1
+
+# Testing
+pytest==7.4.4
+pytest-asyncio==0.23.3
+httpx==0.26.0  # For testing FastAPI
+
+# Security
+python-jose[cryptography]==3.3.0  # For JWT tokens
+passlib[bcrypt]==1.7.4  # For password hashing
+
+# Monitoring
+prometheus-client==0.19.0  # Optional, for metrics
+
+# Geolocation (optional)
+# geoip2==4.7.0  # MaxMind GeoIP2
+# requests  # For ipapi.co or ip-api.com
+
+# Threat Intelligence (optional)
+# vt-py==0.18.4  # VirusTotal API client
